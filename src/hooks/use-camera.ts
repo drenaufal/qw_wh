@@ -42,8 +42,11 @@ export function useCamera() {
       }
 
       if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+        const isInsecure = typeof window !== 'undefined' && !window.isSecureContext;
         throw new Error(
-          'Kamera tidak didukung pada browser ini atau koneksi tidak aman. Pastikan membuka via localhost atau HTTPS.'
+          isInsecure
+            ? 'Live kamera dibatasi browser pada koneksi HTTP non-SSL. Gunakan tombol Kamera Perangkat / Upload Foto atau Badge Digital di bawah.'
+            : 'Sensor live kamera tidak tersedia pada browser ini. Gunakan opsi Kamera Perangkat / Upload Foto.'
         );
       }
 

@@ -1326,6 +1326,16 @@ export default function PickupAdminPage() {
                   </div>
                 ) : (
                   <div>
+                    {/* Hidden file input always mounted so Kamera HP / Upload works from any tab */}
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
+
                     {photoCaptureMode === 'CAMERA' && (
                       <div className="space-y-3">
                         <div className="relative aspect-video max-h-56 rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-slate-950 flex items-center justify-center mx-auto">
@@ -1343,23 +1353,31 @@ export default function PickupAdminPage() {
                             </div>
                           )}
                           {cameraError && (
-                            <div className="absolute inset-0 p-4 flex flex-col items-center justify-center text-center text-xs text-rose-300 bg-slate-950/95 gap-2">
-                              <AlertTriangle className="w-6 h-6 text-rose-500" />
-                              <p>{cameraError}</p>
-                              <div className="flex gap-2 mt-1">
+                            <div className="absolute inset-0 p-4 flex flex-col items-center justify-center text-center text-xs text-amber-200 bg-slate-950/95 gap-2.5 overflow-y-auto">
+                              <AlertTriangle className="w-6 h-6 text-amber-400 shrink-0" />
+                              <p className="max-w-sm leading-relaxed">{cameraError}</p>
+                              <div className="flex flex-wrap items-center justify-center gap-2 mt-1">
                                 <button
                                   type="button"
-                                  onClick={() => startCamera(facingMode)}
-                                  className="px-2.5 py-1 rounded bg-rose-600 text-white font-semibold"
+                                  onClick={() => fileInputRef.current?.click()}
+                                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-1.5"
                                 >
-                                  Coba Lagi
+                                  <Camera className="w-3.5 h-3.5" />
+                                  <span>Buka Kamera HP / Pilih Foto</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setPhotoCaptureMode('BADGE')}
-                                  className="px-2.5 py-1 rounded bg-emerald-600 text-white font-semibold"
+                                  className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold"
                                 >
                                   Gunakan Badge Digital
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => startCamera(facingMode)}
+                                  className="px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold"
+                                >
+                                  Coba Lagi
                                 </button>
                               </div>
                             </div>
@@ -1378,11 +1396,17 @@ export default function PickupAdminPage() {
 
                           <button
                             type="button"
-                            onClick={handleCaptureFromCamera}
+                            onClick={() => {
+                              if (isReady) {
+                                handleCaptureFromCamera();
+                              } else {
+                                fileInputRef.current?.click();
+                              }
+                            }}
                             className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
                           >
                             <Camera className="w-4 h-4" />
-                            <span>Ambil Foto Sekarang</span>
+                            <span>{isReady ? 'Ambil Foto Sekarang' : 'Buka Kamera HP / Ambil Foto'}</span>
                           </button>
                         </div>
                       </div>
@@ -1396,23 +1420,16 @@ export default function PickupAdminPage() {
                             Unggah Foto Bukti Serah Terima
                           </p>
                           <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-                            Pilih file JPG/PNG dari perangkat (watermark akan ditambahkan otomatis)
+                            Pilih file JPG/PNG atau ambil langsung dari kamera HP (watermark otomatis ditambahkan)
                           </p>
                         </div>
-                        <input
-                          ref={fileInputRef}
-                          type="file"
-                          accept="image/*"
-                          onChange={handleFileUpload}
-                          className="hidden"
-                        />
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
                           className="px-4 py-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white font-bold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <UploadCloud className="w-3.5 h-3.5" />
-                          <span>Pilih Foto dari Perangkat</span>
+                          <span>Pilih / Ambil Foto</span>
                         </button>
                       </div>
                     )}
