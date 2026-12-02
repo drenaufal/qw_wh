@@ -11,14 +11,15 @@
     "db:migrate": "tsx src/lib/db-migrate.ts",
     "db:seed": "tsx src/lib/db-setup.ts",
     "db:reset": "tsx src/lib/db-reset.ts",
-    "db:clean": "tsx src/lib/db-reset.ts --orders-only"
+    "db:clean": "tsx src/lib/db-reset.ts --orders-only",
+    "db:cleanup-shipped": "tsx src/lib/cleanup-shipped.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "gsap": "^3.15.0",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.66.0",
-    "next": "16.4.2",
+    "next": "^16.4.6",
     "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -35,7 +36,7 @@
     "@types/react-dom": "^19",
     "@types/uuid": "^10.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "^16.4.6",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"
