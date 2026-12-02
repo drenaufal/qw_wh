@@ -11,7 +11,8 @@
     "db:migrate": "tsx src/lib/db-migrate.ts",
     "db:seed": "tsx src/lib/db-setup.ts",
     "db:reset": "tsx src/lib/db-reset.ts",
-    "db:clean": "tsx src/lib/db-reset.ts --orders-only"
+    "db:clean": "tsx src/lib/db-reset.ts --orders-only",
+    "db:cleanup-shipped": "tsx src/lib/cleanup-shipped.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
