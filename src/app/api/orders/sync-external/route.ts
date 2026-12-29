@@ -13,7 +13,7 @@ function getDynamicEnv(key: string): string | undefined {
   try {
     const envFiles = ['.env.local', '.env.production', '.env'];
     for (const file of envFiles) {
-      const envPath = path.resolve(process.cwd(), file);
+      const envPath = path.resolve(/*turbopackIgnore: true*/ process.cwd(), file);
       if (fs.existsSync(envPath)) {
         const content = fs.readFileSync(envPath, 'utf-8');
         const lines = content.split('\n');

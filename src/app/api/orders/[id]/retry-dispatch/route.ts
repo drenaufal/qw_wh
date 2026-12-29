@@ -14,7 +14,15 @@ export async function POST(
     const user = await getCurrentUser(req);
 
     // Fetch order
-    const orderRes = await query('SELECT * FROM orders WHERE id = $1', [id]);
+    const orderRes = await query(
+      `SELECT o.status, o.no_wsa, COALESCE(o.shipped_at, pt.picked_up_at) AS shipped_at,
+              COALESCE(pt.driver_name, d.name) AS driver_name
+       FROM orders o
+       LEFT JOIN pickup_transactions pt ON pt.order_id = o.id
+       LEFT JOIN drivers d ON d.id = o.driver_id
+       WHERE o.id = $1`,
+      [id]
+    );
     if (orderRes.rows.length === 0) {
       return NextResponse.json({ error: 'Pesanan tidak ditemukan' }, { status: 404 });
     }
@@ -37,7 +45,7 @@ export async function POST(
     }
 
     // Call external dispatch API
-    const dispatchResult = await sendExternalDispatch(shipmentNo);
+    const dispatchResult = await sendExternalDispatch(shipmentNo, order.driver_name, order.shipped_at);
 
     let updatedOrder;
     if (dispatchResult.success) {
