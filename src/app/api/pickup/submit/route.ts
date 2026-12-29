@@ -179,7 +179,7 @@ export async function POST(req: NextRequest) {
     const noWsa = result.order?.no_wsa?.trim();
     if (noWsa) {
       try {
-        dispatchResult = await sendExternalDispatch(noWsa);
+        dispatchResult = await sendExternalDispatch(noWsa, result.receipt.driver_name, result.receipt.shipped_at);
         if (dispatchResult.success) {
           const updateRes = await query(
             `UPDATE orders

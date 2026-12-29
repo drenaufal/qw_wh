@@ -34,7 +34,11 @@ export interface DispatchResult {
   timestamp: string;
 }
 
-export async function sendExternalDispatch(shipmentNo: string): Promise<DispatchResult> {
+export async function sendExternalDispatch(
+  shipmentNo: string,
+  driverName: string | null,
+  shippedAt: Date | string | null
+): Promise<DispatchResult> {
   const timestamp = new Date().toISOString();
   const cleanedShipmentNo = shipmentNo.trim();
 
@@ -43,6 +47,17 @@ export async function sendExternalDispatch(shipmentNo: string): Promise<Dispatch
       success: false,
       shipmentNo,
       error: 'Nomor WSA (shipmentNo) kosong',
+      timestamp,
+    };
+  }
+
+  const name = driverName?.trim();
+  const shippedDate = shippedAt ? new Date(shippedAt) : null;
+  if (!name || !shippedDate || Number.isNaN(shippedDate.getTime())) {
+    return {
+      success: false,
+      shipmentNo: cleanedShipmentNo,
+      error: 'Nama driver atau tanggal serah terima tidak tersedia',
       timestamp,
     };
   }
@@ -67,6 +82,13 @@ export async function sendExternalDispatch(shipmentNo: string): Promise<Dispatch
 
   const payload = {
     shipmentNo: cleanedShipmentNo,
+    nama_driver: name,
+    actual_date: new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Jakarta',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(shippedDate),
   };
 
   const timeoutMs = 30000;
